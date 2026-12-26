@@ -1,0 +1,3 @@
+[submodule "engines/quickjs_bellard_embedded/quickjs"]
+	path = engines/quickjs_bellard_embedded/quickjs
+	url = https://github.com/bellard/quickjs

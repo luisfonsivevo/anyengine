@@ -1,0 +1,9 @@
+[package]
+name = "anyengine-prefix"
+version = "0.1.0"
+edition = "2024"
+description = "Prefixes every name in an engine with its feature flag"
+license = "MIT"
+
+[lib]
+proc-macro = true

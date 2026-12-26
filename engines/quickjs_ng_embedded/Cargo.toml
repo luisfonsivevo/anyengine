@@ -1,0 +1,15 @@
+[package]
+name = "quickjs_ng_embedded"
+version = "0.1.0"
+edition = "2024"
+description = "QuickJS-ng, for anyengine"
+license = "MIT"
+
+[lib]
+# The staticlib has everything this engine uses in one file, which anyengine-prefix reads. The lib is
+# never linked; it only makes cargo say where the file is.
+crate-type = ["lib", "staticlib"]
+
+[dependencies]
+anyengine-backend = { path = "../../backend" }
+rquickjs-sys = "=0.15.0"

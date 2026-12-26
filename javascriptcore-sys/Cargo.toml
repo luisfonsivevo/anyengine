@@ -1,0 +1,11 @@
+[package]
+name = "anyengine-javascriptcore-sys"
+version = "0.1.0"
+edition = "2024"
+description = "JavaScriptCore, compiled from source, for anyengine"
+license = "MIT"
+links = "anyengine_javascriptcore"
+build = "build/main.rs"
+
+[build-dependencies]
+sha2 = "0.10"

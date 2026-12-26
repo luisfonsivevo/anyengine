@@ -1,0 +1,15 @@
+[package]
+name = "v8_google_chrome"
+version = "0.1.0"
+edition = "2024"
+description = "V8, for anyengine"
+license = "MIT"
+
+[lib]
+# The staticlib has everything this engine uses in one file, which anyengine-prefix reads. The lib is
+# never linked; it only makes cargo say where the file is.
+crate-type = ["lib", "staticlib"]
+
+[dependencies]
+anyengine-backend = { path = "../../backend" }
+v8 = "=158.1.0"
