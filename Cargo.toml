@@ -47,9 +47,6 @@ quickjs_ng_embedded = { path = "engines/quickjs_ng_embedded", optional = true }
 spidermonkey_mozilla_firefox = { path = "engines/spidermonkey_mozilla_firefox", optional = true }
 v8_google_chrome = { path = "engines/v8_google_chrome", optional = true }
 
-[lints.cargo]
-unused_dependencies = "allow" # the engines are linked by anyengine-prefix
-
 [workspace]
 members = ["backend", "engines/*", "prefix"]
 exclude = ["engines/include_libraries.rs", "engines/quickjs_common.rs"]
