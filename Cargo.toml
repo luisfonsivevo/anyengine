@@ -51,8 +51,8 @@ v8_google_chrome = { path = "engines/v8_google_chrome", optional = true }
 unused_dependencies = "allow" # the engines are linked by anyengine-prefix
 
 [workspace]
-members = ["backend", "engines/*", "javascriptcore-sys", "prefix"]
-exclude = ["engines/quickjs_common.rs"]
+members = ["backend", "engines/*", "prefix"]
+exclude = ["engines/include_libraries.rs", "engines/quickjs_common.rs"]
 
 # mozjs needs icu_calendar 2.1 and v8 needs 2.4, but cargo allows only one 2.x version per source.
 # So mozjs's comes from git and v8's from crates.io.

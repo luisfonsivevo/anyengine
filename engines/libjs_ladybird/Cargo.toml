@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "Ladybird's LibJS, for anyengine"
 license = "MIT"
+build = "../include_libraries.rs"
 
 [lib]
 # The staticlib has everything this engine uses in one file, which anyengine-prefix reads. The lib is
@@ -13,5 +14,5 @@ crate-type = ["lib", "staticlib"]
 [dependencies]
 anyengine-backend = { path = "../../backend" }
 # From git because its versions on crates.io are withdrawn. Without its `link` feature, it leaves
-# linking its C++ libraries to build.rs, which puts them into the staticlib.
+# linking its C++ libraries to include_libraries.rs, which puts them into the staticlib.
 libjs-sys = { git = "https://github.com/tukijs/libjs-sys", branch = "main", default-features = false, features = ["engine"] }

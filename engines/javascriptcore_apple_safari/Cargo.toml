@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 description = "JavaScriptCore, for anyengine"
 license = "MIT"
+build = "../include_libraries.rs"
 
 [lib]
 # The staticlib has everything this engine uses in one file, which anyengine-prefix reads. The lib is
@@ -12,4 +13,4 @@ crate-type = ["lib", "staticlib"]
 
 [dependencies]
 anyengine-backend = { path = "../../backend" }
-anyengine-javascriptcore-sys = { path = "../../javascriptcore-sys" }
+rong_jscore_sys = "=0.6.2"

@@ -1,12 +1,12 @@
-//! JavaScriptCore, through its C API.
+//! JavaScriptCore, through the C API in the `rong_jscore_sys` crate.
 
 use anyengine_backend::{Backend, Print};
+use rong_jscore_sys::*;
+use std::cell::Cell;
 use std::ptr::{null, null_mut};
 
-use anyengine_javascriptcore_sys::*;
-
 /// An owned `JSStringRef`.
-struct Text(Ref);
+struct Text(JSStringRef);
 
 impl Text {
 	fn new(text: &str) -> Self {
@@ -14,7 +14,7 @@ impl Text {
 		Text(unsafe { JSStringCreateWithCharacters(units.as_ptr(), units.len()) })
 	}
 
-	unsafe fn from_value(cx: Ref, value: Ref) -> Option<String> {
+	unsafe fn from_value(cx: JSContextRef, value: JSValueRef) -> Option<String> {
 		unsafe {
 			let text = Text(JSValueToStringCopy(cx, value, null_mut()));
 			if text.0.is_null() {
@@ -39,9 +39,16 @@ impl Drop for Text {
 	}
 }
 
-thread_local!(static PRINT: std::cell::Cell<Option<Print>> = const { std::cell::Cell::new(None) });
+thread_local!(static PRINT: Cell<Option<Print>> = const { Cell::new(None) });
 
-unsafe extern "C" fn print(cx: Ref, _: Ref, _: Ref, argc: usize, argv: *const Ref, _: *mut Ref) -> Ref {
+unsafe extern "C" fn print(
+	cx: JSContextRef,
+	_: JSObjectRef,
+	_: JSObjectRef,
+	argc: usize,
+	argv: *const JSValueRef,
+	_: *mut JSValueRef,
+) -> JSValueRef {
 	unsafe {
 		if argc > 0
 			&& let Some(text) = Text::from_value(cx, *argv)
@@ -54,8 +61,8 @@ unsafe extern "C" fn print(cx: Ref, _: Ref, _: Ref, argc: usize, argv: *const Re
 }
 
 pub struct Selected {
-	cx: Ref,
-	encode: Ref,
+	cx: JSGlobalContextRef,
+	encode: JSObjectRef,
 }
 
 impl Selected {
@@ -64,12 +71,15 @@ impl Selected {
 		unsafe {
 			let cx = JSGlobalContextCreate(null_mut());
 			let name = Text::new("__anyengine_print");
-			let function = JSObjectMakeFunctionWithCallback(cx, name.0, print);
+			let function = JSObjectMakeFunctionWithCallback(cx, name.0, Some(print));
 			JSObjectSetProperty(cx, JSContextGetGlobalObject(cx), name.0, function, 0, null_mut());
 			let encode = JSEvaluateScript(cx, Text::new(prelude).0, null_mut(), null_mut(), 1, null_mut());
 			assert!(!encode.is_null(), "anyengine prelude failed");
 			JSValueProtect(cx, encode);
-			Selected { cx, encode }
+			Selected {
+				cx,
+				encode: encode.cast_mut(),
+			}
 		}
 	}
 }
@@ -77,7 +87,7 @@ impl Selected {
 impl Backend for Selected {
 	fn eval(&mut self, source: &str, name: &str) -> String {
 		unsafe {
-			let mut exception = null_mut();
+			let mut exception = null();
 			// JavaScriptCore drains the microtask queue itself before this returns.
 			let value = JSEvaluateScript(
 				self.cx,
@@ -93,7 +103,7 @@ impl Backend for Selected {
 				if failed { exception } else { value },
 			];
 			let text = JSObjectCallAsFunction(self.cx, self.encode, null_mut(), 2, args.as_ptr(), null_mut());
-			if text == null::<u8>().cast_mut() {
+			if text.is_null() {
 				None
 			} else {
 				Text::from_value(self.cx, text)
