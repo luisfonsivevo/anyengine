@@ -56,7 +56,7 @@ anything else from outside itself, the build fails.
 Install these first (Ubuntu or Debian), along with Rust 1.98 or newer:
 
 ```sh
-sudo apt install git g++ binutils curl tar gzip libclang-dev
+sudo apt install g++ binutils curl tar gzip libclang-dev
 ```
 
 `cargo build` does everything, and everything it builds stays in cargo's `target` directory. Bellard's
