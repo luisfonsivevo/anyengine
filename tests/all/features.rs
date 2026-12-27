@@ -18,6 +18,6 @@ pub fn check() {
 		crate::ENGINES.iter().map(|(name, _)| *name).collect::<Vec<_>>()
 	);
 	for (line, name) in features.lines().zip(names) {
-		assert_eq!(line, format!("{name} = [\"dep:{name}\"]"));
+		assert_eq!(line, format!("{name} = [\"wasm-bindgen/{name}\"]"));
 	}
 }

@@ -1,0 +1,27 @@
+[package]
+name = "anyengine-js-sys"
+version = "0.1.0"
+edition = "2021"
+description = "js-sys, running in a native program, for anyengine"
+license = "MIT"
+
+[lib]
+name = "js_sys"
+test = false
+doctest = false
+
+[features]
+default = ["std", "unsafe-eval"]
+std = []
+temporal = []
+unsafe-eval = []
+
+[dependencies]
+wasm-bindgen = { package = "anyengine-wasm-bindgen", path = "../wasm-bindgen" }
+
+[build-dependencies]
+# Its source is what this crate consists of; see build.rs.
+js-sys = "=0.3.108"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "3", features = ["full"] }

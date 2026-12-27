@@ -1,0 +1,42 @@
+[package]
+name = "anyengine-wasm-bindgen"
+version = "0.2.131" # rustc refuses to compile old versions of a crate with this name
+edition = "2021"
+description = "wasm-bindgen, running in a native program, for anyengine"
+license = "MIT"
+
+[lib]
+name = "wasm_bindgen"
+test = false
+doctest = false
+
+[features]
+v8_google_chrome = ["dep:v8_google_chrome"]
+javascriptcore_apple_safari = ["dep:javascriptcore_apple_safari"]
+spidermonkey_mozilla_firefox = ["dep:spidermonkey_mozilla_firefox"]
+quickjs_bellard_embedded = ["dep:quickjs_bellard_embedded"]
+quickjs_ng_embedded = ["dep:quickjs_ng_embedded"]
+libjs_ladybird = ["dep:libjs_ladybird"]
+default = ["std"]
+std = []
+enable-interning = []
+serde-serialize = ["dep:serde", "dep:serde_json"]
+
+[dependencies]
+anyengine-backend = { path = "../../backend" }
+anyengine-prefix = { path = "../../prefix" }
+libjs_ladybird = { path = "../../engines/libjs_ladybird", optional = true }
+javascriptcore_apple_safari = { path = "../../engines/javascriptcore_apple_safari", optional = true }
+quickjs_bellard_embedded = { path = "../../engines/quickjs_bellard_embedded", optional = true }
+quickjs_ng_embedded = { path = "../../engines/quickjs_ng_embedded", optional = true }
+spidermonkey_mozilla_firefox = { path = "../../engines/spidermonkey_mozilla_firefox", optional = true }
+v8_google_chrome = { path = "../../engines/v8_google_chrome", optional = true }
+cfg-if = "1"
+serde = { version = "1", optional = true }
+serde_json = { version = "1", optional = true }
+wasm-bindgen-macro = { package = "anyengine-wasm-bindgen-macro", path = "../macro" }
+wasm-bindgen-shared = "=0.2.131"
+
+[build-dependencies]
+# Its source is what this crate consists of; see build.rs.
+wasm-bindgen = "=0.2.131"

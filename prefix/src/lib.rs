@@ -19,7 +19,7 @@ pub fn prefixed_engine(flag: TokenStream) -> TokenStream {
 	let declarations = format!(
 		r#"unsafe extern "Rust" {{
             #[link_name = "{flag}_engine_start"]
-            pub safe fn start(prelude: &str, print: anyengine_backend::Print) -> Box<dyn anyengine_backend::Backend>;
+            pub safe fn start(glue: &str, host: anyengine_backend::Host) -> Box<dyn anyengine_backend::Backend>;
         }}"#
 	);
 	// rustc ignores `link` on a block that is `extern "Rust"`, so the links need one of another kind.

@@ -1,14 +1,15 @@
 //! Runs one test262 file.
 
-use anyengine::{Engine, Error};
+use anyengine::Engine;
+use anyengine::js_sys::{Reflect, global};
+use anyengine::wasm_bindgen::prelude::*;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::{cell::RefCell, fs, rc::Rc};
 
 /// What test262 expects of its host. Everything on `$262` needs an engine's internals rather
-/// than its `eval`, so touching any of it marks the test as skipped.
+/// than running scripts, so touching any of it marks the test as skipped.
 const HOST: &str = "
-    var print = console.log;
     var $262 = { global: globalThis };
     for (const name of ['createRealm', 'detachArrayBuffer', 'evalScript', 'gc', 'agent', 'IsHTMLDDA', 'AbstractModuleSource'])
         Object.defineProperty($262, name, { get() { print('anyengine:unsupported $262.' + name); throw 'unsupported'; } });
@@ -143,24 +144,25 @@ impl Runner {
 
 	fn run(&mut self, path: &str, source: &str, metadata: &Metadata) -> Outcome {
 		let output = Rc::new(RefCell::new(Vec::<String>::new()));
-		let mut js = (self.new)();
+		let js = (self.new)();
 		let sink = output.clone();
-		js.on_console(move |line| sink.borrow_mut().push(line.into()));
+		let print = move |line: JsValue| sink.borrow_mut().push(line.as_string().unwrap_or_default());
+		let print = Closure::<dyn Fn(_)>::new(&js, print).into_js_value();
+		Reflect::set(&js, &global(&js), &JsValue::from(&js, "print"), &print).unwrap();
 
-		let result = self
-			.prepare(&mut js, metadata)
-			.map_err(|e| format!("harness: {e}"));
+		let result = self.prepare(&js, metadata).map_err(|e| format!("harness: {e}"));
 		let result = match result {
 			Err(e) => Err(e),
-			Ok(()) => match (js.eval_with_filename(source, path), &metadata.negative) {
+			Ok(()) => match (js.run_script(source, path), &metadata.negative) {
 				(Ok(_), None) => Ok(()),
-				(Err(e), Some(expected)) if e.name == *expected => Ok(()),
-				(Err(e), Some(expected)) => Err(format!("expected {expected}, got {e}")),
-				(Err(e), None) => Err(e.to_string()),
+				(Err(e), Some(expected)) if class(&e) == *expected => Ok(()),
+				(Err(e), Some(expected)) => Err(format!("expected {expected}, got {}", describe(&e))),
+				(Err(e), None) => Err(describe(&e)),
 				(Ok(_), Some(expected)) => Err(format!("expected {expected}, but nothing was thrown")),
 			},
 		};
 
+		js.run_jobs();
 		let output = output.borrow();
 		if let Some(what) = output.iter().find_map(|line| line.strip_prefix(UNSUPPORTED)) {
 			return Skip(what.into());
@@ -178,17 +180,40 @@ impl Runner {
 		Pass
 	}
 
-	fn prepare(&mut self, js: &mut Engine, metadata: &Metadata) -> Result<(), Error> {
+	fn prepare(&mut self, js: &Engine, metadata: &Metadata) -> Result<(), String> {
 		if metadata.has("raw") {
 			return Ok(());
 		}
-		js.eval_with_filename(HOST, "host.js")?;
+		let run = |source: &str, name: &str| {
+			let result = js.run_script(source, name);
+			result.map(drop).map_err(|e| describe(&e))
+		};
+		run(HOST, "host.js")?;
 		let standard = ["assert.js", "sta.js"]
 			.into_iter()
 			.chain(metadata.has("async").then_some("doneprintHandle.js"));
 		for name in standard.chain(metadata.includes.iter().map(String::as_str)) {
-			js.eval_with_filename(self.harness(name), name)?;
+			run(self.harness(name), name)?;
 		}
 		Ok(())
+	}
+}
+
+/// The name of what `error` was made with.
+fn class(error: &JsValue) -> String {
+	property(error, "constructor")
+		.and_then(|constructor| property(&constructor, "name"))
+		.and_then(|name| name.as_string())
+		.unwrap_or_default()
+}
+
+fn property<'e>(object: &JsValue<'e>, name: &str) -> Option<JsValue<'e>> {
+	Reflect::get(object.engine(), object, &JsValue::from(object.engine(), name)).ok()
+}
+
+fn describe(error: &JsValue) -> String {
+	match property(error, "message").and_then(|message| message.as_string()) {
+		Some(message) => format!("{}: {message}", class(error)),
+		None => format!("{error:?}"),
 	}
 }

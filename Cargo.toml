@@ -3,9 +3,9 @@ name = "anyengine"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
-description = "Evaluate JavaScript with the engine of your choice (V8, JavaScriptCore, SpiderMonkey, QuickJS, QuickJS-ng or LibJS), or several of them, chosen at runtime."
+description = "wasm-bindgen for native programs: use JavaScript from Rust in the engine of your choice (V8, JavaScriptCore, SpiderMonkey, QuickJS, QuickJS-ng or LibJS), or in several of them."
 license = "MIT"
-keywords = ["javascript", "v8", "javascriptcore", "spidermonkey", "quickjs"]
+keywords = ["javascript", "wasm-bindgen", "v8", "spidermonkey", "quickjs"]
 categories = ["api-bindings", "development-tools::ffi"]
 readme = "README.md"
 
@@ -14,7 +14,7 @@ test = false
 doctest = false
 
 [[example]]
-name = "eval"
+name = "hello"
 test = false
 
 [[test]]
@@ -30,26 +30,20 @@ required-features = [
 
 # Enable any combination, and choose between the enabled engines at runtime.
 [features]
-v8_google_chrome = ["dep:v8_google_chrome"]
-javascriptcore_apple_safari = ["dep:javascriptcore_apple_safari"]
-spidermonkey_mozilla_firefox = ["dep:spidermonkey_mozilla_firefox"]
-quickjs_bellard_embedded = ["dep:quickjs_bellard_embedded"]
-quickjs_ng_embedded = ["dep:quickjs_ng_embedded"]
-libjs_ladybird = ["dep:libjs_ladybird"]
+v8_google_chrome = ["wasm-bindgen/v8_google_chrome"]
+javascriptcore_apple_safari = ["wasm-bindgen/javascriptcore_apple_safari"]
+spidermonkey_mozilla_firefox = ["wasm-bindgen/spidermonkey_mozilla_firefox"]
+quickjs_bellard_embedded = ["wasm-bindgen/quickjs_bellard_embedded"]
+quickjs_ng_embedded = ["wasm-bindgen/quickjs_ng_embedded"]
+libjs_ladybird = ["wasm-bindgen/libjs_ladybird"]
 
 [dependencies]
-anyengine-backend = { path = "backend" }
-anyengine-prefix = { path = "prefix" }
-libjs_ladybird = { path = "engines/libjs_ladybird", optional = true }
-javascriptcore_apple_safari = { path = "engines/javascriptcore_apple_safari", optional = true }
-quickjs_bellard_embedded = { path = "engines/quickjs_bellard_embedded", optional = true }
-quickjs_ng_embedded = { path = "engines/quickjs_ng_embedded", optional = true }
-spidermonkey_mozilla_firefox = { path = "engines/spidermonkey_mozilla_firefox", optional = true }
-v8_google_chrome = { path = "engines/v8_google_chrome", optional = true }
+js-sys = { package = "anyengine-js-sys", path = "bindgen/js-sys" }
+wasm-bindgen = { package = "anyengine-wasm-bindgen", path = "bindgen/wasm-bindgen" }
 
 [workspace]
-members = ["backend", "engines/*", "prefix"]
-exclude = ["engines/include_libraries.rs", "engines/quickjs_common.rs"]
+members = ["backend", "bindgen/js-sys", "bindgen/macro", "bindgen/wasm-bindgen", "engines/*", "prefix"]
+exclude = ["bindgen/official.rs", "engines/include_libraries.rs", "engines/quickjs_common.rs"]
 
 # mozjs needs icu_calendar 2.1 and v8 needs 2.4, but cargo allows only one 2.x version per source.
 # So mozjs's comes from git and v8's from crates.io.

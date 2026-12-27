@@ -1,0 +1,21 @@
+[package]
+name = "anyengine-wasm-bindgen-macro"
+version = "0.1.0"
+# The attributes this generates, such as `#[no_mangle]`, are errors in edition 2024.
+edition = "2021"
+description = "wasm-bindgen's macros, for anyengine"
+license = "MIT"
+
+[lib]
+name = "wasm_bindgen_macro"
+proc-macro = true
+
+[dependencies]
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "3", features = ["full", "visit", "visit-mut"] }
+wasm-bindgen-macro-support = "=0.2.131"
+
+[build-dependencies]
+# Which types it has; see build.rs.
+js-sys = "=0.3.108"

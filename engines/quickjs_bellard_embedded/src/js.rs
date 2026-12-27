@@ -11,8 +11,11 @@ pub type JSCFunction = Option<unsafe extern "C" fn(*mut JSContext, JSValue, c_in
 #[derive(Clone, Copy)]
 pub struct JSValue(u64, i64);
 pub const JS_UNDEFINED: JSValue = JSValue(0, 3);
-pub const JS_FALSE: JSValue = JSValue(0, 1);
-pub const JS_TRUE: JSValue = JSValue(1, 1);
+pub const JS_EXCEPTION: JSValue = JSValue(0, 6);
+pub const JS_TAG_INT: i32 = 0;
+pub fn JS_MKVAL(tag: i32, value: i32) -> JSValue {
+	JSValue(value as u32 as u64, tag as i64)
+}
 pub const JSCFunctionEnum_JS_CFUNC_generic: c_int = 0;
 pub fn JS_IsException(v: JSValue) -> bool {
 	v.1 == 6
@@ -23,8 +26,6 @@ unsafe extern "C" {
 	pub fn JS_FreeRuntime(rt: *mut JSRuntime);
 	pub fn JS_NewContext(rt: *mut JSRuntime) -> *mut JSContext;
 	pub fn JS_FreeContext(cx: *mut JSContext);
-	pub fn JS_GetGlobalObject(cx: *mut JSContext) -> JSValue;
-	pub fn JS_SetPropertyStr(cx: *mut JSContext, o: JSValue, name: *const c_char, v: JSValue) -> c_int;
 	pub fn JS_NewCFunction2(
 		cx: *mut JSContext,
 		f: JSCFunction,
@@ -42,6 +43,18 @@ unsafe extern "C" {
 	) -> JSValue;
 	pub fn JS_Call(cx: *mut JSContext, f: JSValue, this: JSValue, argc: c_int, argv: *mut JSValue)
 	-> JSValue;
+	pub fn JS_ToFloat64(cx: *mut JSContext, number: *mut f64, v: JSValue) -> c_int;
+	pub fn JS_NewStringLen(cx: *mut JSContext, text: *const c_char, len: usize) -> JSValue;
+	pub fn JS_NewArrayBufferCopy(cx: *mut JSContext, data: *const u8, len: usize) -> JSValue;
+	pub fn JS_NewArrayBuffer(
+		cx: *mut JSContext,
+		data: *mut u8,
+		len: usize,
+		free: Option<unsafe extern "C" fn(*mut JSRuntime, *mut c_void, *mut c_void)>,
+		opaque: *mut c_void,
+		is_shared: bool,
+	) -> JSValue;
+	pub fn JS_GetArrayBuffer(cx: *mut JSContext, len: *mut usize, v: JSValue) -> *mut u8;
 	pub fn JS_GetException(cx: *mut JSContext) -> JSValue;
 	pub fn JS_ExecutePendingJob(rt: *mut JSRuntime, cx: *mut *mut JSContext) -> c_int;
 	fn JS_ToCStringLen2(cx: *mut JSContext, len: *mut usize, v: JSValue, cesu8: c_int) -> *const c_char;
