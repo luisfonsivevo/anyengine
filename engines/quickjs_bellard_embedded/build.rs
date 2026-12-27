@@ -15,7 +15,6 @@ fn main() {
 		.define("_GNU_SOURCE", None)
 		.define("CONFIG_VERSION", format!("\"{}\"", version.trim()).as_str())
 		.flag("-fwrapv")
-		.opt_level(2) // an unoptimised interpreter is unusably slow, even in debug builds
 		.warnings(false)
 		.compile("anyengine_quickjs");
 }
