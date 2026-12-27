@@ -22,8 +22,8 @@ For only the two QuickJS engines, `g++` and `binutils` are enough.
 anyengine = { git = "https://github.com/luisfonsivevo/anyengine", features = ["quickjs_ng_embedded"] }
 ```
 
-**3. If you turn on both V8 and SpiderMonkey, add this too.** They need different versions of the same
-crate, and cargo refuses to build without it:
+**3. If you turn on SpiderMonkey together with V8 or LibJS, add this too.** SpiderMonkey needs an older
+version of a crate that they also use, and cargo refuses to build without it. It downloads about 440 MB, once:
 
 ```toml
 [patch.crates-io]
